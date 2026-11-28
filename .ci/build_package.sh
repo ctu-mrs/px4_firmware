@@ -47,6 +47,11 @@ rosdep update --include-eol-distros --rosdistro=noetic
 # without this, the lxml package won't be installed from the internal python dependencies
 sudo apt-get -y install libxslt1-dev
 
+# Provide lxml from apt so that pip (requirements.txt) treats it as already satisfied.
+# There is no cp38 aarch64 wheel of lxml, so pip would build the newest sdist from source,
+# and lxml 6.2.0's sdist requires Python 3.9+ while still declaring support for 3.8.
+sudo apt-get -y install python3-lxml
+
 rosdep install -y -v --rosdistro=noetic --from-paths ./
 
 sudo apt-get -y install ros-noetic-catkin python3-catkin-tools
