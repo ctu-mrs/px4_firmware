@@ -38,3 +38,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(std_msgs REQUIRED)
+
+# Since ROS 2 Lyrical, rclcpp loads ament_cmake_ros_core, which turns BUILD_SHARED_LIBS on. PX4's libraries are added
+# without a type and depend on each other cyclically, which CMake allows only for static libraries
+set(BUILD_SHARED_LIBS OFF)
