@@ -47,7 +47,7 @@ sudo apt-get -y update
 sudo apt-get -y install dpkg-dev python3-pandas python3-numpy
 
 # PX4-specific dependency
-$PACKAGE_PATH/Tools/setup/ubuntu.sh --no-nuttx --no-sim-tool
+$PACKAGE_PATH/Tools/setup/ubuntu.sh --no-nuttx --no-sim-tools
 
 ## | ----------- prepare and build colcon workspace ----------- |
 
