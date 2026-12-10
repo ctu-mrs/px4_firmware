@@ -49,6 +49,9 @@ sudo apt-get -y install dpkg-dev python3-pandas python3-numpy
 # PX4-specific dependency
 $PACKAGE_PATH/Tools/setup/ubuntu.sh --no-nuttx --no-sim-tools
 
+# gz_bridge links Gazebo from the ROS vendor packages, matching the distro's Gazebo (Harmonic on Jazzy, Jetty on Lyrical)
+sudo apt-get -y install ros-${ROS_DISTRO}-gz-transport-vendor ros-${ROS_DISTRO}-gz-msgs-vendor
+
 ## | ----------- prepare and build colcon workspace ----------- |
 
 WORKSPACE_PATH=/tmp/workspace
