@@ -1,0 +1,19 @@
+name: generic_package_build
+
+on:
+
+  push:
+    branches: [ 1.18.0-dev ]
+
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  build:
+    uses: ctu-mrs/ci_scripts/.github/workflows/generic_package_build.yml@ros2
+    secrets:
+      PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
