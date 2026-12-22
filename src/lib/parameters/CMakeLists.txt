@@ -152,6 +152,9 @@ add_custom_command(OUTPUT px4_parameters.hpp
 		templates/px4_parameters.hpp.jinja
 	)
 add_custom_target(parameters_header DEPENDS px4_parameters.hpp)
+# with Makefiles, every target using the generated files gets its own copy of the commands, so the targets must not run
+# in parallel
+add_dependencies(parameters_header parameters_xml)
 
 set(SRCS)
 
@@ -186,7 +189,7 @@ if(${PX4_PLATFORM} STREQUAL "nuttx")
 	if(NOT CONFIG_BUILD_FLAT)
 		list(APPEND SRCS parameters_ioctl.cpp)
 		add_library(usr_parameters usr_parameters_if.cpp px4_parameters.hpp)
-		add_dependencies(usr_parameters prebuild_targets)
+		add_dependencies(usr_parameters prebuild_targets parameters_header)
 		target_compile_definitions(usr_parameters PRIVATE -DMODULE_NAME="usr_parameters")
 	endif()
 endif()
@@ -210,7 +213,7 @@ if(NOT "${PX4_BOARD}" MATCHES "px4_io")
 else()
 	add_library(parameters STATIC EXCLUDE_FROM_ALL ${PX4_SOURCE_DIR}/platforms/common/empty.c)
 endif()
-add_dependencies(parameters prebuild_targets)
+add_dependencies(parameters prebuild_targets parameters_header)
 
 if(${PX4_PLATFORM} STREQUAL "nuttx")
 	target_link_libraries(parameters PRIVATE flashparams)
