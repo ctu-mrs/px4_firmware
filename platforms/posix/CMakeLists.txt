@@ -246,7 +246,7 @@ elseif("${PX4_BOARD}" MATCHES "sitl")
 	####################################################################
 	# Install rules for .deb package (only when dpkg is available)
 	####################################################################
-	if(DPKG_PROGRAM AND NOT CMAKE_C_COMPILER MATCHES "emcc$")
+	if(DPKG_PROGRAM AND NOT CMAKE_C_COMPILER MATCHES "emcc$" AND NOT ament_cmake_FOUND)
 
 	# px4 binary
 	install(TARGETS px4
