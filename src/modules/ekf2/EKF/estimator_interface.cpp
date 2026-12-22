@@ -102,9 +102,9 @@ void EstimatorInterface::setIMUData(const imuSample &imu_sample)
 		imuSample imu_downsampled = _imu_down_sampler.getDownSampledImuAndTriggerReset();
 
 		// as a precaution constrain the integration delta time to prevent numerical problems
-		const float filter_update_period_s = _params.ekf2_predict_us * 1e-6f;
-		const float imu_min_dt = 0.5f * filter_update_period_s;
-		const float imu_max_dt = 2.0f * filter_update_period_s;
+		// the limits must not cut real samples, otherwise the time does not match the delta velocity and gravity does not cancel out
+		const float imu_min_dt = 1e-4f;
+		const float imu_max_dt = 0.1f;
 
 		imu_downsampled.delta_ang_dt = math::constrain(imu_downsampled.delta_ang_dt, imu_min_dt, imu_max_dt);
 		imu_downsampled.delta_vel_dt = math::constrain(imu_downsampled.delta_vel_dt, imu_min_dt, imu_max_dt);

@@ -217,3 +217,46 @@ TEST_F(EkfImuSamplingTest, gyroDownSampling)
 	EXPECT_TRUE(matrix::isEqual(ang_vel * 0.008f, output_sample.delta_ang, 1e-10f));
 	EXPECT_TRUE(matrix::isEqual(accel * 0.008f, output_sample.delta_vel, 1e-10f));
 }
+
+class EkfImuLongSampleTest : public ::testing::TestWithParam<std::tuple<uint32_t, uint32_t>> {};
+
+TEST_P(EkfImuLongSampleTest, noVelocityErrorAtRest)
+{
+	const uint32_t sample_dt_us = std::get<0>(GetParam());
+	const uint32_t long_sample_dt_us = std::get<1>(GetParam());
+
+	// GIVEN: a vehicle at rest with a running filter
+	Ekf ekf{};
+	ekf.init(0);
+	uint64_t time_us = 0;
+
+	auto update = [&](uint32_t dt_us) {
+		time_us += dt_us;
+
+		imuSample imu{};
+		imu.time_us = time_us;
+		imu.delta_ang_dt = imu.delta_vel_dt = dt_us * 1e-6f;
+		imu.delta_vel = Vector3f(0.f, 0.f, -CONSTANTS_ONE_G) * imu.delta_vel_dt;
+		ekf.setIMUData(imu);
+		ekf.update();
+	};
+
+	while (time_us < 10000000) {
+		update(sample_dt_us);
+	}
+
+	ASSERT_TRUE(ekf.control_status_flags().tilt_align);
+	ASSERT_NEAR(ekf.state().vel(2), 0.f, 0.005f);
+
+	// WHEN: delayed IMU samples arrive merged into a single long one
+	update(long_sample_dt_us);
+
+	// THEN: gravity still cancels out, before and after the sample passes the fusion time horizon
+	for (int i = 0; i < 200; i++) {
+		update(sample_dt_us);
+		ASSERT_NEAR(ekf.state().vel(2), 0.f, 0.005f) << "step " << i;
+	}
+}
+
+INSTANTIATE_TEST_SUITE_P(ImuSampleLengths, EkfImuLongSampleTest,
+			 ::testing::Combine(::testing::Values(2500, 4000, 5000), ::testing::Values(35000, 50000)));
